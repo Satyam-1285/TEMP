@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Local Weather App</title>
+    <style>
+        /* CSS - The Design */
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            color: white;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(15px);
+            padding: 3rem;
+            border-radius: 30px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            width: 300px;
+        }
+
+        h2 { margin: 0; font-weight: 400; font-size: 1.5rem; }
+
+        .temp-container {
+            font-size: 5rem;
+            font-weight: 700;
+            margin: 20px 0;
+        }
+
+        .description {
+            text-transform: capitalize;
+            font-size: 1.2rem;
+            margin-bottom: 25px;
+            opacity: 0.9;
+        }
+
+        button {
+            background: #ffffff;
+            color: #1e3c72;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            background: #f0f0f0;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2 id="location">Finding you...</h2>
+        <div class="temp-container">
+            <span id="temp">--</span>°
+        </div>
+        <p class="description" id="description">Waiting for GPS...</p>
+        <button onclick="getLocation()">Refresh Weather</button>
+    </div>
+
+    <script>
+        // JavaScript - The Logic
+        const apiKey = 'YOUR_API_KEY'; // <--- INSERT YOUR API KEY HERE
+
+        function getLocation() {
+            const locElement = document.getElementById('location');
+            locElement.innerText = "Locating...";
+            
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(fetchWeather, handleError);
+            } else {
+                locElement.innerText = "GPS not supported";
+            }
+        }
+
+        function fetchWeather(position) {
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+            
+            // units=metric gives Celsius. Use units=imperial for Fahrenheit.
+            const url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric`;
+
+            fetch(url)
+                .then(response => {
+                    if (!response.ok) throw new Error("Weather data unavailable");
+                    return response.json();
+                })
+                .then(data => {
+                    document.getElementById('location').innerText = data.name;
+                    document.getElementById('temp').innerText = Math.round(data.main.temp);
+                    document.getElementById('description').innerText = data.weather[0].description;
+                })
+                .catch(err => {
+                    document.getElementById('location').innerText = "Error fetching data";
+                    console.error(err);
+                });
+        }
+
+        function handleError(error) {
+            const locElement = document.getElementById('location');
+            if (error.code === 1) {
+                locElement.innerText = "Please allow location access";
+            } else {
+                locElement.innerText = "Location Error";
+            }
+        }
+
+        // Run immediately when page opens
+        window.onload = getLocation;
+    </script>
+</body>
+</html>
